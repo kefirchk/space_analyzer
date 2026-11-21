@@ -1,0 +1,12 @@
+requests
+pillow
+numpy
+pandas
+torch
+torchvision
+transformers
+pymongo
+streamlit
+plotly
+python-dotenv
+pytest
