@@ -23,7 +23,8 @@ class Settings:
     )
     mongodb_uri: str = os.getenv("MONGODB_URI", "mongodb://localhost:27017/")
     mongodb_database: str = os.getenv("MONGODB_DATABASE", "space_analyzer")
-    mongodb_collection: str = os.getenv("MONGODB_COLLECTION", "space_assets")
+    mongodb_collection: str = os.getenv("MONGODB_COLLECTION", "space_assets")  # legacy compatibility
+    image_storage_dir: str = os.getenv("IMAGE_STORAGE_DIR", "data/storage/images")
     clip_model_id: str = os.getenv("CLIP_MODEL_ID", "openai/clip-vit-base-patch32")
     device: str = os.getenv("DEVICE", "auto")
     backend_api_url: str = os.getenv("BACKEND_API_URL", "http://127.0.0.1:8000")

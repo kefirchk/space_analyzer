@@ -49,3 +49,8 @@ logs/**
 !logs/.gitkeep
 *.log
 *.tmp
+
+# Locally managed image storage (binary files are not committed)
+data/storage/**
+!data/storage/
+!data/storage/.gitkeep
