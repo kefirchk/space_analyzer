@@ -1,3 +1,4 @@
+# Secrets and local environment
 .env
 .env.*
 !.env.example
@@ -15,17 +16,24 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
-# Downloaded data and generated artifacts
-data/raw/*
-!data/raw/.gitkeep
-data/processed/*
+# Collected and generated data (keep folder placeholders)
+data/raw/**
+!data/raw/**/
+!data/raw/**/.gitkeep
+data/processed/**
+!data/processed/
 !data/processed/.gitkeep
-data/embeddings/*
+data/datasets/**
+!data/datasets/
+!data/datasets/.gitkeep
+data/embeddings/**
+!data/embeddings/
 !data/embeddings/.gitkeep
-models/*
+
+# Model weights and caches
+models/**
+!models/
 !models/.gitkeep
-logs/*
-!logs/.gitkeep
 *.pt
 *.pth
 *.bin
@@ -34,5 +42,10 @@ logs/*
 *.onnx
 .cache/
 huggingface/
+
+# Logs and temporary files
+logs/**
+!logs/
+!logs/.gitkeep
 *.log
 *.tmp
