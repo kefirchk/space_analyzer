@@ -1,73 +1,64 @@
-# Космический мультимодальный анализатор
+# Space Analyzer
 
-Рабочее название: **«Разработка интеллектуальной системы мультимодального анализа изображений и текстовых описаний астрономических объектов»**.
+Интеллектуальная система сбора, хранения и мультимодального анализа астрономических изображений и текстовых описаний. Проект объединяет открытые астрономические источники, нормализует метаданные, контролирует качество изображений и предоставляет поиск на основе CLIP.
 
-## Цель проекта
+## Возможности
 
-Разработать приложение, которое собирает изображения и связанные с ними текстовые описания из NASA Image and Video Library, сохраняет материалы и метаданные в NoSQL-хранилище, анализирует их с помощью CLIP ViT-B/32 и показывает результаты в веб-интерфейсе.
+- сбор материалов из NASA Image and Video Library, NASA APOD, ESA/Hubble и RSS/Atom;
+- единая схема метаданных, проверка изображений и поиск точных дубликатов;
+- каталог материалов с фильтрами и постраничным просмотром;
+- хранение метаданных и векторов в MongoDB, файлов изображений – в локальном хранилище;
+- CLIP-эмбеддинги, поиск по тексту и изображению, поиск похожих материалов;
+- Zero-shot классификация и аналитика коллекций;
+- подготовка проверенного датасета и экспериментальное дообучение CLIP;
+- веб-интерфейс и REST API.
 
-## Архитектура: Backend + Frontend
-
-Проект разделён на две основные части:
-
-- **`backend/`** — серверная логика: конфигурация, сбор данных, работа с MongoDB, обработка изображений и текста, запуск CLIP и аналитические сервисы.
-- **`frontend/`** — пользовательский интерфейс Streamlit: страницы, компоненты отображения и точка входа приложения.
-
-На первом этапе backend организован как модульный Python-пакет без отдельного HTTP-сервера. Это позволяет не добавлять лишнюю инфраструктуру в MVP. Если позже понадобится независимый REST API для нескольких клиентов, можно подключить FastAPI, не меняя разделение ответственности.
-
-## Структура проекта
+## Архитектура и структура
 
 ```text
-cosmic_multimodal_analyzer/
-├── backend/
-│   └── app/
-│       ├── api/          # API-маршруты/контроллеры (при необходимости)
-│       ├── collectors/   # Клиенты и сборщики NASA Library/APOD
-│       ├── core/         # Конфигурация, общие настройки
-│       ├── database/     # Подключение и репозитории MongoDB
-│       ├── ml/           # Загрузка CLIP, inference, классификация
-│       ├── schemas/      # Модели и структуры данных
-│       └── services/     # Бизнес-логика и сценарии обработки
-├── frontend/
-│   └── streamlit/
-│       ├── app.py        # Точка входа интерфейса
-│       ├── pages/        # Страницы приложения
-│       └── components/   # Повторно используемые UI-компоненты
-├── data/
-│   ├── raw/              # Исходные загруженные изображения
-│   ├── processed/        # Обработанные данные
-│   └── embeddings/       # Векторные представления CLIP
-├── models/               # Локальные веса/артефакты моделей (не Git)
-├── scripts/              # Диагностические и служебные скрипты
-├── tests/                # Автоматические тесты
-├── logs/
-├── .env.example
-├── .gitignore
-├── requirements.txt
-└── README.md
+NASA / ESA-Hubble / RSS -> Collectors -> Normalization + Quality
+                                            |
+                                      Application services
+                                        /           \
+                                    MongoDB       File storage
+                                        \           /
+                                         FastAPI API
+                                             |
+                                        Web frontend
 ```
 
-## MVP
+```text
+backend/app/
+  api/             FastAPI endpoints
+  collectors/      NASA, ESA/Hubble, RSS/Atom
+  core/            settings, logging, serialization
+  database/        MongoDB repository, image storage
+  ml/              CLIP, training, evaluation, metrics
+  normalization/   record normalization and quality checks
+  schemas/         data and API schemas
+  services/        collection, catalog, search, analytics, jobs
+frontend/
+  web/             основной HTML/CSS/JavaScript интерфейс
+  streamlit/       legacy Streamlit client
+scripts/           запуск, сбор, импорт и подготовка данных
+tests/             automated tests
+docs/              architecture and workflow notes
+data/              runtime data and curated datasets
+models/            local model artifacts
+```
 
-1. Поиск материалов в NASA Image and Video Library API.
-2. Загрузка изображений и метаданных с сохранением `nasa_id` и исходного URL.
-3. Хранение метаданных в MongoDB.
-4. Предобработка изображений через `CLIPProcessor`.
-5. Zero-shot классификация CLIP ViT-B/32 по фиксированным астрономическим категориям.
-6. Сопоставление изображений с текстовыми описаниями и запросами.
-7. Поиск/просмотр материалов и простая статистика в Streamlit.
+## Требования
 
-Дообучение CLIP, поиск аномалий, кластеризация и APOD — последующие этапы.
+- Python 3.11 или 3.12 (рекомендуется Python 3.11);
+- Docker Desktop / Docker Engine для MongoDB;
+- интернет для сбора материалов и загрузки CLIP;
+- для обучения предпочтительна NVIDIA GPU; CPU поддерживается для инференса.
 
-## Источники и модель
+## Установка
 
-Основной источник: [NASA Image and Video Library](https://images.nasa.gov/), API: `https://images-api.nasa.gov/search`. Дополнительный источник на будущее: [NASA APOD](https://apod.nasa.gov/apod/).
+Из корневого каталога проекта.
 
-Стартовая модель: `openai/clip-vit-base-patch32` (CLIP ViT-B/32). В MVP используется без дообучения; fine-tuning будет отдельным экспериментом после формирования набора пар «изображение — текст».
-
-## Установка и запуск (Windows PowerShell)
-
-Рекомендуется Python 3.11 или 3.12.
+### Windows PowerShell
 
 ```powershell
 py -3.11 -m venv .venv
@@ -75,28 +66,131 @@ py -3.11 -m venv .venv
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 Copy-Item .env.example .env
-python scripts/check_torch.py
-python -m pytest
 ```
 
-Запуск интерфейса из корня проекта:
+### Linux / macOS
 
-```powershell
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Отредактируйте `.env`: укажите NASA API key при необходимости и проверьте параметры MongoDB и CLIP. Не публикуйте `.env` и не передавайте его в архивах.
+
+## Запуск
+
+```bash
+docker compose up -d mongodb
+python scripts/run.py all
+```
+
+| Компонент | Адрес |
+|---|---|
+| Web UI | http://127.0.0.1:5173 |
+| REST API | http://127.0.0.1:8000 |
+| Swagger UI | http://127.0.0.1:8000/docs |
+| Health check | http://127.0.0.1:8000/api/health |
+
+Независимый запуск:
+
+```bash
+python scripts/run.py backend
+python scripts/run.py frontend
+```
+
+Прямые команды:
+
+```bash
+uvicorn backend.app.api.main:app --host 127.0.0.1 --port 8000 --reload
+python -m http.server 5173 --bind 127.0.0.1 --directory frontend/web
+```
+
+Устаревший Streamlit-клиент, если он нужен:
+
+```bash
 streamlit run frontend/streamlit/app.py
 ```
 
-## Настройки
+## Основные сценарии
 
-Параметры находятся в `.env`. Файл `.env` не коммитится. NASA Library API для базового поиска не требует ключа; `NASA_API_KEY` понадобится при подключении APOD.
+Сбор и проверка:
 
-MongoDB по умолчанию ожидается локально на `mongodb://localhost:27017/`. Можно указать MongoDB Atlas через `MONGODB_URI`.
-
-## Git
-
-```powershell
-git init
-git add .
-git commit -m "Initial project structure"
+```bash
+python scripts/collect_multisource_samples.py
+python scripts/check_space_samples.py
+python scripts/collect_multisource_samples.py --library-count 10 --apod-count 8 --esa-count 8
 ```
 
-Большие изображения, локальные данные, веса моделей, кэши и секреты исключены из Git через `.gitignore`.
+MongoDB:
+
+```bash
+python scripts/init_mongodb.py
+python scripts/sync_samples_to_mongodb.py
+```
+
+Подготовка датасета:
+
+```bash
+python scripts/build_clip_dataset.py
+```
+
+До обучения необходимо вручную проверить пары изображение–текст, лицензии и отсутствие пересечения групп train/validation/test. Техническая валидность файла не подтверждает семантическую корректность подписи.
+
+## API
+
+| Метод | Endpoint | Назначение |
+|---|---|---|
+| GET | `/api/health` | состояние API |
+| GET | `/api/overview` | сводная статистика |
+| GET | `/api/materials` | каталог с пагинацией и фильтрами |
+| GET | `/api/materials/{sample_id}` | карточка материала |
+| GET | `/api/materials/{sample_id}/image` | изображение материала |
+| GET | `/api/search/text?q=...` | поиск по тексту |
+| POST | `/api/search/image` | поиск по загруженному изображению |
+| POST | `/api/classify/image` | классификация изображения |
+| GET | `/api/materials/{sample_id}/similar` | похожие материалы |
+| POST | `/api/collection/start` | запуск сбора |
+| GET | `/api/jobs` | фоновые задачи |
+| POST | `/api/classification/catalog` | Zero-shot классификация каталога |
+| GET | `/api/analytics/classification` | аналитика классификации |
+| POST | `/api/dataset/export` | экспорт одобренных пар |
+
+## Конфигурация
+
+Настройки находятся в `.env`; полный шаблон – `.env.example`.
+
+| Переменная | Назначение |
+|---|---|
+| `NASA_API_KEY` | ключ NASA API |
+| `MONGODB_URI` | URI MongoDB |
+| `MONGODB_DATABASE` | имя базы |
+| `CLIP_MODEL_ID` | базовая модель CLIP |
+| `CLIP_MODEL_VERSION` | идентификатор версии модели |
+| `CLIP_ARTIFACT_PATH` | каталог весов модели |
+| `DEVICE` | `auto`, `cpu` или `cuda` |
+| `IMAGE_STORAGE_DIR` | постоянное хранилище изображений |
+| `REQUEST_TIMEOUT` | тайм-аут HTTP |
+| `MAX_DOWNLOADS_PER_RUN` | лимит загрузок за запуск |
+
+## Проверка
+
+```bash
+python -m pytest -q
+curl http://127.0.0.1:8000/api/health
+curl "http://127.0.0.1:8000/api/materials?limit=5"
+```
+
+## Данные и безопасность
+
+- `.env`, логи, кэш Python, виртуальные окружения и временные файлы не должны попадать в репозиторий;
+- `data/` и `models/` могут содержать крупные локальные данные и артефакты, проверяйте их перед публикацией;
+- резервируйте одновременно MongoDB и `data/storage/images/`;
+- не публикуйте MongoDB без аутентификации и сетевых ограничений;
+- сохраняйте сведения об источниках, авторах и лицензиях изображений.
+
+## Документация
+
+Содержание дополнительных документов находится в [`docs/README.md`](docs/README.md).
