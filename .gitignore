@@ -43,3 +43,6 @@ data/storage/images/*
 # Model weights are local artifacts
 models/*
 !models/.gitkeep
+
+data/*
+*.zip
