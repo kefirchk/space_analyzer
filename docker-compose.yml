@@ -7,7 +7,6 @@ services:
       - "27017:27017"
     volumes:
       - mongodb_data:/data/db
-    command: ["mongod", "--bind_ip_all"]
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 10s
